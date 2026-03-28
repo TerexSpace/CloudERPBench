@@ -1,0 +1,4 @@
+hourly_usd:
+  monolith-single-tenant: 0.12
+  modular-monolith-multi-tenant: 0.16
+  microservices-event-bus: 0.22

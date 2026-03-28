@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Unit tests
+        run: pytest -q
+
+  smoke-compose:
+    runs-on: ubuntu-latest
+    needs: lint-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build monolith
+        run: docker compose -f infra/compose/docker-compose.yml --profile p1 build
+      - name: Start monolith stack
+        run: docker compose -f infra/compose/docker-compose.yml --profile p1 up -d db p1-monolith
+      - name: Run tiny load
+        run: >
+          docker compose -f infra/compose/docker-compose.yml
+          run --rm
+          -e LOADGEN_PATTERN=p1
+          -e LOADGEN_BASE_URL=http://p1-monolith:8000
+          -e STAGES='[{"duration":"5s","target":2},{"duration":"5s","target":0}]'
+          -e PAUSE=0.1
+          loadgen run /workload.js
+      - name: Teardown
+        if: always()
+        run: docker compose -f infra/compose/docker-compose.yml --profile p1 down

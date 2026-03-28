@@ -1,0 +1,150 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-erp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-erp}
+      POSTGRES_DB: ${POSTGRES_DB:-erp}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  nats:
+    image: nats:2.10-alpine
+    ports:
+      - "4222:4222"
+    command: ["-js"]
+    profiles: ["p3"]
+
+  p1-monolith:
+    build:
+      context: ../../apps/p1-monolith
+    environment:
+      DATABASE_URL: postgresql://erp:erp@db:5432/erp
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    profiles: ["p1"]
+
+  p2-modular:
+    build:
+      context: ../../apps/p2-modular-monolith
+    environment:
+      DATABASE_URL: postgresql://erp:erp@db:5432/erp
+    depends_on:
+      - db
+    ports:
+      - "8001:8001"
+    profiles: ["p2"]
+
+  api-gateway:
+    build:
+      context: ../../apps/p3-microservices
+      dockerfile: api-gateway/Dockerfile
+    environment:
+      ORDERS_URL: http://orders:8002
+      INVENTORY_URL: http://inventory:8003
+      PROCUREMENT_URL: http://procurement:8004
+      WAREHOUSE_EVENTS_URL: http://warehouse-events:8005
+    depends_on:
+      - orders
+      - inventory
+      - procurement
+      - warehouse-events
+    ports:
+      - "8080:8080"
+    profiles: ["p3"]
+
+  orders:
+    build:
+      context: ../../apps/p3-microservices
+      dockerfile: orders/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://erp:erp@db:5432/erp
+      NATS_URL: nats://nats:4222
+    depends_on:
+      - db
+      - nats
+    profiles: ["p3"]
+
+  inventory:
+    build:
+      context: ../../apps/p3-microservices
+      dockerfile: inventory/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://erp:erp@db:5432/erp
+      NATS_URL: nats://nats:4222
+    depends_on:
+      - db
+      - nats
+    profiles: ["p3"]
+
+  procurement:
+    build:
+      context: ../../apps/p3-microservices
+      dockerfile: procurement/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://erp:erp@db:5432/erp
+    depends_on:
+      - db
+    profiles: ["p3"]
+
+  warehouse-events:
+    build:
+      context: ../../apps/p3-microservices
+      dockerfile: warehouse-events/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://erp:erp@db:5432/erp
+      NATS_URL: nats://nats:4222
+    depends_on:
+      - db
+      - nats
+    profiles: ["p3"]
+
+  loadgen:
+    build:
+      context: ../../loadgen
+    environment:
+      BASE_URL: ${LOADGEN_BASE_URL:-http://p1-monolith:8000}
+      PATTERN: ${LOADGEN_PATTERN:-p1}
+      TENANT: ${LOADGEN_TENANT:-tenant-a}
+    profiles: ["load"]
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.96.0
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ../../observability/otel-collector-config.yaml:/etc/otel-collector-config.yaml
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    profiles: ["obs"]
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    volumes:
+      - ../../observability/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    profiles: ["obs"]
+
+  grafana:
+    image: grafana/grafana:10.4.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ../../observability/grafana/provisioning:/etc/grafana/provisioning
+    ports:
+      - "3000:3000"
+    profiles: ["obs"]
+
+volumes:
+  pgdata:
+  prometheus-data:
+  grafana-data:

@@ -1,0 +1,73 @@
+# ── Paper / LaTeX artifacts ──────────────────────────────────────
+*.pdf
+*.tex
+*.bbl
+*.blg
+*.aux
+*.out
+*.gz
+*.log
+*.bib
+
+# ── Presentation / Office files ──────────────────────────────────
+*.pptx
+*.doc
+*.docx
+
+# ── CloudERPBench manuscript files ───────────────────────────────
+CloudERPBench*
+
+# ── Files starting with "main" ───────────────────────────────────
+main*
+
+# ── Image files ──────────────────────────────────────────────────
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+
+# ── Text / Markdown files (except repo essentials) ───────────────
+*.txt
+!requirements-dev.txt
+*.md
+!README.md
+!reproducibility.md
+
+# ── Presentation generation script ───────────────────────────────
+create_presentation.py
+
+# ── Python cache & virtual env ───────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# ── Test / tool caches ───────────────────────────────────────────
+.pytest_cache/
+.coverage
+.tmp/
+
+# ── Extracted template images ────────────────────────────────────
+template_images/
+
+# ── Local env & secrets ──────────────────────────────────────────
+.env
+infra/compose/.env
+
+# ── Database files ───────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ── OS files ─────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Agent workspace ──────────────────────────────────────────────
+.agent/

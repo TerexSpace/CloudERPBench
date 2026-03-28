@@ -1,0 +1,10 @@
+workload,pair,U_statistic,p_value,cliffs_delta,effect_size
+high,p1 vs p2,11.0,0.003611,-0.78,large
+high,p1 vs p3,0.0,0.000183,-1.0,large
+high,p2 vs p3,0.0,0.000183,-1.0,large
+low,p1 vs p2,39.0,0.427355,-0.22,small
+low,p1 vs p3,0.0,0.000183,-1.0,large
+low,p2 vs p3,0.0,0.000183,-1.0,large
+medium,p1 vs p2,19.0,0.021134,-0.62,large
+medium,p1 vs p3,0.0,0.000183,-1.0,large
+medium,p2 vs p3,0.0,0.000183,-1.0,large

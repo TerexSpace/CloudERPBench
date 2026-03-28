@@ -1,0 +1,88 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: clouderpbench
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-secret
+  namespace: clouderpbench
+type: Opaque
+stringData:
+  POSTGRES_USER: erp
+  POSTGRES_PASSWORD: erp
+  POSTGRES_DB: erp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: clouderpbench
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          envFrom:
+            - secretRef:
+                name: db-secret
+          ports:
+            - containerPort: 5432
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: clouderpbench
+spec:
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: p1-monolith
+  namespace: clouderpbench
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: p1-monolith
+  template:
+    metadata:
+      labels:
+        app: p1-monolith
+    spec:
+      containers:
+        - name: p1-monolith
+          image: clouderpbench/p1-monolith:latest
+          env:
+            - name: DATABASE_URL
+              value: postgresql://erp:erp@postgres:5432/erp
+          ports:
+            - containerPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: p1-monolith
+  namespace: clouderpbench
+spec:
+  selector:
+    app: p1-monolith
+  ports:
+    - port: 8000
+      targetPort: 8000
+  type: ClusterIP

@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: "p1-monolith"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["p1-monolith:8000"]
+
+  - job_name: "p2-modular"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["p2-modular:8001"]
+
+  - job_name: "p3-microservices"
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "api-gateway:8080"
+          - "orders:8002"
+          - "inventory:8003"
+          - "procurement:8004"
+          - "warehouse-events:8005"

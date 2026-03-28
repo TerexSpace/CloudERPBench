@@ -1,0 +1,25 @@
+workloads:
+  low:
+    vus: 5
+    duration: 30s
+  medium:
+    vus: 15
+    duration: 60s
+  high:
+    vus: 40
+    duration: 90s
+
+patterns:
+  - id: p1
+    name: monolith-single-tenant
+    base_url: http://p1-monolith:8000
+  - id: p2
+    name: modular-monolith-multi-tenant
+    base_url: http://p2-modular:8001
+  - id: p3
+    name: microservices-event-bus
+    base_url: http://api-gateway:8080
+
+replications: 3
+seed: 42
+tenant: tenant-a
